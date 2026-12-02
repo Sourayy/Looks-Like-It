@@ -216,7 +216,7 @@ A **ordem** das categorias em `labels.json` precisa ser a mesma do treino. O scr
 
 ## Retorno do Feedback
 
-**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
+#**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
 
 Os nomes exibidos ficam em labels.json.
 Os pesos e classes reconhecidas ficam em model.json.
