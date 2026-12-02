@@ -214,3 +214,90 @@ A **ordem** das categorias em `labels.json` precisa ser a mesma do treino. O scr
 | `pip install` não acha o TensorFlow | Use o Python 3.12 no ambiente virtual do treino. |
 
 
+## Retorno do Feedback
+
+**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
+
+Os nomes exibidos ficam em labels.json.
+Os pesos e classes reconhecidas ficam em model.json.
+Para incluir uma categoria já conhecida pelo modelo
+Adicione o nome na lista, na mesma posição correspondente ao índice previsto pelo modelo:
+[
+  "um pássaro",
+  "um livro",
+  "um carro",
+  "um gato",
+  "uma cadeira",
+  "uma flor",
+  "um avião",
+  "uma ovelha",
+  "um navio",
+  "um morango",
+  "um cachorro"
+]
+
+A comparação é feita pelo índice em useRoundDecider.js:
+labels[prediction[0]] === currentLabel
+
+Portanto, no exemplo acima, o índice 10 do modelo deverá representar “um cachorro”.
+
+Porém, o modelo atual possui apenas:
+"dense": {
+  "units": 10
+}
+Isso significa que ele aceita apenas dez classes, de índices 0 a 9. Não basta adicionar o nome ao JSON.
+
+Para incluir uma categoria que não existe na base
+É necessário treinar ou substituir o modelo:
+
+1.Preparar imagens da nova categoria, por exemplo várias imagens de cachorros.
+2.Treinar um novo modelo TensorFlow/Keras com 28 × 28 pixels e uma saída por categoria.
+3.Converter o modelo para TensorFlow.js.
+4.Substituir os arquivos dentro de public/assets/models/.
+5.Atualizar labels.json, mantendo exatamente a ordem das classes do treinamento.
+6.Alterar noRounds em SketchGame.config.js, se quiser disputar com todas as categorias.
+
+Também é importante que o vetor labels e o modelo tenham o mesmo tamanho.
+
+-----------------------------------------------------------------------------
+
+**De onde as imagens vem?**
+
+Durante o jogo: o jogador desenha no canvas em Canvas.js. Cada desenho é capturado por canvas.current e enviado ao modelo.
+Durante o treinamento: o modelo foi treinado usando o conjunto de dados Google QuickDraw.
+
+Em utils.js, o desenho é convertido em uma imagem de 28 × 28:
+tf.browser
+  .fromPixels(canvas.current)
+  .resizeNearestNeighbor([28, 28])
+  .mean(2)
+  .expandDims(2)
+
+O modelo no navegador foi criado a partir dessas imagens de treinamento e está armazenado em model.json.
+
+Portanto:
+
+O programa não baixa uma imagem pronta para cada questão.
+Ele mostra apenas o nome da categoria.
+O jogador cria uma imagem desenhando.
+A imagem atual é comparada com o modelo treinado.
+Para uma nova categoria que não existe no modelo, seria necessário coletar e utilizar novas imagens no treinamento. O projeto não contém essa base de dados ou um script de treinamento, apenas o modelo já convertido.
+
+-------------------------------------------------------------------------
+
+**Qual a variável que dita a precisão minima dos desenhos**
+
+Não existe uma variável que controle diretamente o quanto o desenho precisa ser preciso.
+
+Em useRoundDecider.js, o jogo utiliza apenas a classe com maior probabilidade:
+tf.argMax(prediction)
+
+Depois, essa classe é comparada diretamente com o nome solicitado:
+if (labels[prediction[0]] === currentLabel)
+
+Ou seja:
+
+Não há threshold ou nível mínimo de confiança.
+Mesmo uma previsão fraca pode ser aceita.
+Qualquer classe com maior probabilidade vence.
+A precisão depende principalmente da qualidade do desenho e do modelo treinado.
