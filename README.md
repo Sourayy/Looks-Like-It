@@ -213,10 +213,12 @@ A **ordem** das categorias em `labels.json` precisa ser a mesma do treino. O scr
 | Mostra categorias antigas ou não carrega o modelo | Atualize com **Ctrl+Shift+R** para limpar o cache. |
 | `pip install` não acha o TensorFlow | Use o Python 3.12 no ambiente virtual do treino. |
 
+-----------------------------------------
+Máquina testada - Lab 5 - 1199
 
 ## Retorno do Feedback
 
-#**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
+**Como incluir outro padrão de imagem, e mesmo se ele não for padrão do dataset**
 
 Os nomes exibidos ficam em labels.json.
 Os pesos e classes reconhecidas ficam em model.json.
